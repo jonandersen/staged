@@ -70,12 +70,18 @@ check_prerequisites() {
 
 # Clone repository
 clone_repo() {
-    REPO_URL="https://github.com/baxen/staged.git"
+    REPO_URL="${STAGED_REPO_URL:-https://github.com/baxen/staged.git}"
+    REPO_BRANCH="${STAGED_REPO_BRANCH:-}"
     TEMP_DIR=$(mktemp -d)
 
     print_info "Cloning repository to $TEMP_DIR..."
 
-    if git clone --depth 1 "$REPO_URL" "$TEMP_DIR" > /dev/null 2>&1; then
+    local clone_args=(--depth 1)
+    if [ -n "$REPO_BRANCH" ]; then
+        clone_args+=(--branch "$REPO_BRANCH")
+    fi
+
+    if git clone "${clone_args[@]}" "$REPO_URL" "$TEMP_DIR" > /dev/null 2>&1; then
         print_success "Repository cloned"
         cd "$TEMP_DIR"
     else
